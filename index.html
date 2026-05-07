@@ -8,7 +8,7 @@
 
 	<meta name="description" content="Kenali berbagai jenis sayuran melalui kamera dan temukan fakta menarik secara instan dengan bantuan kecerdasan buatan.">
 	<meta name="theme-color" content="#16a34a">
-	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-status-bar-style" content="default">
 	<meta name="apple-mobile-web-app-title" content="RootFacts">
 
@@ -67,8 +67,8 @@
 						<div class="setting-item">
 							<i data-lucide="camera" width="16" height="16"></i>
 							<select id="camera-select">
-								<option value="default">Belakang</option>
-								<option value="front">Depan</option>
+								<option value="environment">Belakang</option>
+								<option value="user">Depan</option>
 							</select>
 						</div>
 						<div class="setting-item fps-setting">
@@ -105,8 +105,8 @@
 							<i data-lucide="search" width="24" height="24"></i>
 						</div>
 					</div>
-					<h2>Mencari...</h2>
-					<p>Sedang mengidentifikasi sayuran Anda</p>
+					<h2 id="loading-text">Memuat Model...</h2>
+					<p>Mohon tunggu sebentar, AI sedang bersiap.</p>
 				</div>
 
 				<div id="state-result" class="result-card result-main hidden">
@@ -153,9 +153,10 @@
 		</footer>
 	</div>
 
+	<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgpu@4.22.0/dist/tf-backend-webgpu.min.js"></script>
+	
 	<script type="module" src="./assets/js/core/app.js"></script>
-	<!-- TODO [Basic] Tambahkan script TensorFlow.js sebelum menggunakannya -->
-	<!-- TODO [Advanced] Tambahkan script backend webgpu sebelum menggunakannya -->
 </body>
 
 </html>

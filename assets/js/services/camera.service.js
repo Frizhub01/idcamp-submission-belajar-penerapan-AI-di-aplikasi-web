@@ -1,54 +1,79 @@
-import {
-	getCameraErrorMessage,
-	logError
-} from '../core/utils.js';
+import { getCameraErrorMessage, logError } from "../core/utils.js";
 
 class CameraService {
-	constructor() {
-		this.stream = null;
-		this.video = null;
-		this.canvas = null;
-		this.config = null;
+  constructor() {
+    this.stream = null;
+    this.video = null;
+    this.canvas = null;
+    this.fpsLimit = 30;
 
-		this.initializeElements();
-		this.init();
-	}
+    this.initializeElements();
+    this.init();
+  }
 
-	// TODO [Basic] Implementasikan metode untuk menginisialisasi elemen DOM yang diperlukan
-	initializeElements() {}
+  initializeElements() {
+    this.video = document.getElementById("videoElement");
+    this.canvas = document.getElementById("canvasElement");
+  }
 
-	async init() {
-		await this.loadCameras();
-	}
+  async init() {
+    await this.loadCameras();
+  }
 
-	// TODO [Basic] Implementasikan metode untuk memuat daftar kamera yang tersedia
-	async loadCameras() {
-		try { } catch (error) {
-			logError('Gagal memuat kamera', error);
-			throw new Error(`Akses kamera gagal: ${error.message}`);
-		}
-	}
+  async loadCameras() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      stream.getTracks().forEach((track) => track.stop());
+    } catch (error) {
+      logError("Gagal memuat kamera", error);
+      throw new Error(`Akses kamera gagal: ${error.message}`);
+    }
+  }
 
-	// TODO [Basic] Implementasikan metode untuk memulai kamera dengan constraints yang sesuai
-	async startCamera() {
-		try { } catch (error) {
-			logError('Gagal memulai kamera', error);
-			const errorMessage = getCameraErrorMessage(error);
-			throw new Error(errorMessage);
-		}
-	}
+  async startCamera(facingMode = "environment") {
+    this.stopCamera();
+    try {
+      const constraints = {
+        video: {
+          facingMode: facingMode,
+        },
+      };
+      this.stream = await navigator.mediaDevices.getUserMedia(constraints);
+      this.video.srcObject = this.stream;
 
-	// TODO [Basic] Implementasikan metode untuk menghentikan kamera
-	stopCamera() {}
+      return new Promise((resolve) => {
+        this.video.onloadedmetadata = () => {
+          resolve();
+        };
+      });
+    } catch (error) {
+      logError("Gagal memulai kamera", error);
+      const errorMessage = getCameraErrorMessage(error);
+      throw new Error(errorMessage);
+    }
+  }
 
-	// TODO [Skilled] Implementasikan metode untuk mengatur FPS kamera
-	setFPS(fps) {}
+  stopCamera() {
+    if (this.stream) {
+      this.stream.getTracks().forEach((track) => track.stop());
+      this.stream = null;
+    }
+    if (this.video) {
+      this.video.srcObject = null;
+    }
+  }
 
-	// TODO [Basic] Periksa apakah kamera sedang aktif
-	isActive() {}
+  setFPS(fps) {
+    this.fpsLimit = fps;
+  }
 
-	// TODO [Basic] Periksa apakah kamera siap untuk digunakan
-	isReady() {}
+  isActive() {
+    return this.stream !== null && this.stream.active;
+  }
+
+  isReady() {
+    return this.isActive() && this.video.readyState >= 2;
+  }
 }
 
 export default CameraService;

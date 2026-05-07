@@ -1,4 +1,9 @@
 import { logError } from '../core/utils.js';
+import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js';
+
+env.allowLocalModels = false; 
+env.backends.onnx.logLevel = 'fatal';
+
 
 class FunFactService {
 	constructor() {
@@ -9,18 +14,18 @@ class FunFactService {
 		this.currentBackend = null;
 	}
 
-	// TODO [Basic] Implementasikan metode untuk memuat model Transformers.js
-	// TODO [Advance] Gunakan strategi Backend Adaptive seperti yang telah dipelajari sebelumnya
 	async loadModel() {
-		try { } catch (error) {
+		try {
+			this.generator = await pipeline('text2text-generation', 'Xenova/LaMini-Flan-T5-77M', {
+				dtype: 'q4'
+			});
+			this.isModelLoaded = true;
+		} catch (error) {
 			logError('Error loading Transformers.js model', error);
 			throw new Error(`Failed to load FunFact model: ${error.message}`);
 		}
 	}
 
-	// TODO [Basic] Implementasikan metode untuk menghasilkan fun fact tentang sayuran
-	// TODO [Basic] Tambahkan validasi untuk maksimum panjang input dan pembersihan input terhadap karakter khusus untuk mengatasi prompt injection
-	// TODO [Advanced] Gunakan parameter `tone` untuk variasi personalitas
 	async generateFunFact(vegetable, tone = 'normal') {
 		if (!this.isModelLoaded || this.isGenerating) {
 			throw new Error('Model belum siap atau sedang menghasilkan fakta');
@@ -30,7 +35,28 @@ class FunFactService {
 			throw new Error('Nama sayuran yang valid diperlukan');
 		}
 
-		try { } catch (error) {
+		this.isGenerating = true;
+		try {
+			const cleanVeggie = vegetable.replace(/[^a-zA-Z0-9\s]/g, '');
+			
+			let prompt = `Tell me a fun and unique fact about ${cleanVeggie} vegetable.`;
+			if (tone === 'funny') {
+				prompt = `Tell me a hilarious joke or a very funny fact about ${cleanVeggie} vegetable.`;
+			} else if (tone === 'professional') {
+				prompt = `Provide a scientific and nutritional fact about ${cleanVeggie}.`;
+			} else if (tone === 'casual') {
+				prompt = `Did you know something cool about ${cleanVeggie}? Tell me shortly.`;
+			}
+
+			const result = await this.generator(prompt, {
+				max_new_tokens: 150,
+				temperature: 0.7,
+				top_p: 0.9,
+				do_sample: true
+			});
+
+			return { funFact: result[0].generated_text };
+		} catch (error) {
 			logError('Error generating fun fact', error);
 			throw new Error(`Failed to generate fun fact: ${error.message}`);
 		} finally {
@@ -38,8 +64,9 @@ class FunFactService {
 		}
 	}
 
-	// TODO [Basic] Periksa apakah model siap dan tidak sedang menghasilkan fakta
-	isReady() {}
+	isReady() {
+		return this.isModelLoaded && !this.isGenerating;
+	}
 }
 
 export default FunFactService;

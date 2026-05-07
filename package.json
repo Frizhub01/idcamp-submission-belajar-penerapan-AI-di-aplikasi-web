@@ -1,0 +1,26 @@
+{
+  "name": "root-facts-starter",
+  "version": "1.0.0",
+  "main": "sw.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "http-server -c-1",
+    "lint": "eslint assets/js/**/*.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Frizhub01/idcamp-submission-belajar-penerapan-AI-di-aplikasi-web.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Frizhub01/idcamp-submission-belajar-penerapan-AI-di-aplikasi-web/issues"
+  },
+  "homepage": "https://github.com/Frizhub01/idcamp-submission-belajar-penerapan-AI-di-aplikasi-web#readme",
+  "description": "",
+  "devDependencies": {
+    "eslint": "^10.3.0",
+    "http-server": "^14.1.1"
+  }
+}
